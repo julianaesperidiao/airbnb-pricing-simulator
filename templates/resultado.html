@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Price Optimizer</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            margin-top: 50px;
+            border-radius: 12px;
+        }
+
+        .best {
+            font-size: 22px;
+            color: green;
+            font-weight: bold;
+        }
+
+        .item {
+            padding: 5px;
+        }
+
+        canvas {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Price Optimization Result</h1>
+
+    <p class="best">Best Price: € {{ "%.2f"|format(best_price) }}</p>
+
+    <p>Expected Revenue: € {{ "%.2f"|format(best_revenue) }}</p>
+
+    <p><strong>Insight:</strong> {{ insight }}</p>
+
+    <h3>Revenue Curve</h3>
+    <canvas id="curveChart" width="400" height="200"></canvas>
+
+    <h3>All tested scenarios</h3>
+
+    {% for price, revenue in results %}
+        <div class="item">
+            € {{ "%.2f"|format(price) }} → € {{ "%.2f"|format(revenue) }}
+        </div>
+    {% endfor %}
+
+    <br>
+    <a href="/">Back</a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const ctx = document.getElementById('curveChart');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ curve_prices | tojson }},
+        datasets: [{
+            label: 'Revenue Curve',
+            data: {{ curve_revenues | tojson }},
+            borderColor: '#4CAF50',
+            fill: false,
+            tension: 0.3
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
